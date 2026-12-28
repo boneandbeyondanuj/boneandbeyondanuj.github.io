@@ -50,6 +50,18 @@
   launchMotion.textContent = `.bb-chat-launch img{width:28px;height:28px;object-fit:contain}.bb-chat-launch{animation:bb-chat-pulse 3.2s ease-in-out infinite}@keyframes bb-chat-pulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.bb-chat-launch{animation:none}}`;
   document.head.appendChild(launchMotion);
   document.body.append(panel, launch);
+  // Phones: keep the chat button away until the first screen's own Book and WhatsApp buttons have been scrolled past.
+  const heroActions = document.querySelector('.reference-hero .actions');
+  if (heroActions && 'IntersectionObserver' in window) {
+    const waitStyle = document.createElement('style');
+    waitStyle.textContent = '.bb-chat-launch{transition:opacity .25s ease,visibility .25s}@media(max-width:600px){.bb-chat-launch.bb-chat-wait{opacity:0;visibility:hidden}}';
+    document.head.appendChild(waitStyle);
+    launch.classList.add('bb-chat-wait');
+    new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      launch.classList.toggle('bb-chat-wait', entry.isIntersecting);
+    }, { rootMargin: '0px 0px 100000px 0px' }).observe(heroActions); // counts as in view until it leaves at the top
+  }
   const toggle = (open) => { panel.hidden = !open; launch.setAttribute('aria-expanded', String(open)); if (open) panel.querySelector('.bb-chat-close').focus(); else launch.focus(); };
   launch.addEventListener('click', () => toggle(panel.hidden)); panel.querySelector('.bb-chat-close').addEventListener('click', () => toggle(false));
   panel.querySelectorAll('[data-msg]').forEach((button) => button.addEventListener('click', () => openWhatsApp(button.dataset.msg)));
