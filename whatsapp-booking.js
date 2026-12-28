@@ -51,7 +51,7 @@
   document.head.appendChild(launchMotion);
   document.body.append(panel, launch);
   // Phones: keep the chat button away until the first screen's own Book and WhatsApp buttons have been scrolled past.
-  const heroActions = document.querySelector('.reference-hero .actions');
+  const heroActions = document.querySelector('.reference-hero .actions, .clinic-hero .service-actions');
   if (heroActions && 'IntersectionObserver' in window) {
     const waitStyle = document.createElement('style');
     waitStyle.textContent = '.bb-chat-launch{transition:opacity .25s ease,visibility .25s}@media(max-width:600px){.bb-chat-launch.bb-chat-wait{opacity:0;visibility:hidden}}';

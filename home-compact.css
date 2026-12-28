@@ -1,0 +1,47 @@
+/* Home page: shorter on every screen, lighter pictures on phones */
+.ref-services-grid .ref-icon,.ref-steps .ref-icon,.ref-conditions .ref-icon{background-image:url('orthopaedic-icons-sm.webp')}
+.home-page .ref-section{padding:clamp(48px,5.4vw,80px) 0}
+.home-page .ref-heading{margin-bottom:clamp(24px,3vw,38px)}
+.faq-all{text-align:center;margin:22px 0 0}
+.faq-all a{color:#0759b9;font-weight:750;text-underline-offset:4px}
+.ref-faq details a{color:#0759b9;font-weight:700}
+.home-visits .visit-more{display:inline-block;margin:18px 0 0;color:#0759b9;font-weight:750;text-decoration:none;border-bottom:1px solid #a8c8e7;padding-bottom:3px}
+.home-visits .visit-more:hover{border-color:currentColor}
+@media(max-width:1050px) and (min-width:601px){
+.ref-services-grid .service-side-card{grid-template-columns:130px minmax(0,1fr);min-height:0;padding:12px}
+.service-side-image{min-height:130px}
+.service-side-copy{padding:4px 6px 4px 0}
+.ref-services-grid .service-side-copy .ref-icon{display:none}
+.ref-services-grid>:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(max-width:600px){
+body.home-page{animation-duration:.45s}
+.photo-office{background-image:url(hero-doctor-m.webp)}
+.home-page .ref-section{padding:46px 0}
+.home-page .ref-heading h2{font-size:1.95rem;margin:10px 0 12px}
+.ref-services-grid{gap:10px}
+.ref-services-grid .service-side-card{grid-template-columns:88px minmax(0,1fr);min-height:0;gap:14px;padding:9px;border-radius:16px;align-items:center}
+.service-side-image{width:88px;height:88px;min-height:0}
+.service-side-copy{padding:0 6px 0 0}
+.ref-services-grid .service-side-copy .ref-icon,.ref-service-card:after,.ref-steps li:after{display:none}
+.service-side-text strong{font-size:1.02rem;line-height:1.22}
+.service-side-text small{margin-top:5px;font-size:.84rem;line-height:1.4}
+.ref-steps{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 24px}
+.ref-steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;padding:14px 16px;border-radius:16px;align-items:start}
+.ref-steps .ref-icon{display:none}
+.ref-steps .step-number{position:static;transform:none;width:36px;height:36px;margin:0;font-size:1rem}
+.ref-steps li h3{background:none;padding:0;margin:0 0 4px;font-size:1.02rem}
+.ref-steps li p{font-size:.9rem}
+.ref-conditions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ref-conditions .ref-condition{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:14px;border-radius:16px}
+.ref-conditions .ref-icon{width:42px;height:42px;border-radius:11px}
+.ref-condition>span:last-child{border-left:0;padding-left:0}
+.ref-condition strong{font-size:.98rem;line-height:1.25;overflow-wrap:break-word;hyphens:auto}
+.ref-condition small{font-size:.84rem;margin-top:5px}
+.home-languages .languages-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.home-languages .languages-grid li{min-height:62px;padding:10px;gap:2px}
+.home-languages .language-native{font-size:1rem}
+.home-languages .language-icon{display:none}
+.home-languages h2{font-size:1.75rem}
+.home-page .home-languages{padding-bottom:46px}
+}

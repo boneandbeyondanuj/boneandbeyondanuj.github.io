@@ -1,14 +1,16 @@
 (() => {
   'use strict';
-  const storageKey = 'bone-consult-reminder-v1';
+  // Shown once per visit. A visit ends after 30 minutes without opening a page.
+  const storageKey = 'bone-consult-visit';
   const initialDelay = 8000;
-  const secondDelay = 90000;
-  const repeatDelay = 180000;
+  const visitGap = 30 * 60000;
   let state;
-  try { state = JSON.parse(sessionStorage.getItem(storageKey)); } catch (_) { /* Storage can be unavailable. */ }
-  if (!state || !Number.isFinite(state.nextAt) || ![0, 1, 2].includes(state.stage)) state = { stage: 0, nextAt: Date.now() + initialDelay };
-  const save = () => { try { sessionStorage.setItem(storageKey, JSON.stringify(state)); } catch (_) { /* Keep working in memory. */ } };
+  try { state = JSON.parse(localStorage.getItem(storageKey)); } catch (_) { /* Storage can be unavailable. */ }
+  if (!state || !Number.isFinite(state.nextAt) || !Number.isFinite(state.seenAt) || Date.now() - state.seenAt > visitGap) state = { shown: false, nextAt: Date.now() + initialDelay };
+  state.seenAt = Date.now();
+  const save = () => { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (_) { /* Keep working in memory. */ } };
   save();
+  if (state.shown) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'consult-popup';
   dialog.setAttribute('aria-labelledby', 'consult-popup-title');
@@ -51,24 +53,23 @@
   let timer;
   const schedule = () => { clearTimeout(timer); timer = setTimeout(check, Math.max(0, state.nextAt - Date.now())); };
   const check = () => {
+    if (state.shown) return;
     if (Date.now() < state.nextAt) return schedule();
-    if (dialog.open || document.hidden || document.querySelector('dialog[open]') || document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) { timer = setTimeout(check, 3000); return; }
+    try { if (JSON.parse(localStorage.getItem(storageKey)).shown) { state.shown = true; return; } } catch (_) { /* Another tab may have shown it already. */ }
+    if (dialog.open || document.hidden || document.documentElement.classList.contains('nav-open') || document.querySelector('dialog[open]') || document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) { timer = setTimeout(check, 3000); return; }
     if (typeof dialog.showModal !== 'function') return;
     showView('main', false);
     try { dialog.showModal(); } catch (_) { timer = setTimeout(check, 3000); return; }
-    state.stage = Math.min(2, state.stage + 1);
-    state.nextAt = Date.now() + (state.stage === 1 ? secondDelay : repeatDelay);
+    state.shown = true;
     save();
-    schedule();
   };
   dialog.querySelector('.consult-popup-close').addEventListener('click', () => dialog.close());
   dialog.querySelector('.popup-review-link').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => { if (Date.now() >= state.nextAt) { state.nextAt = Date.now() + repeatDelay; save(); } schedule(); });
   dialog.querySelector('.consult-popup-book').addEventListener('click', (event) => {
     const target = document.querySelector('#consultation');
     if (target) { event.preventDefault(); dialog.close(); target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); target.querySelector('input')?.focus({ preventScroll:true }); }
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !state.shown) schedule(); });
   schedule();
 })();
